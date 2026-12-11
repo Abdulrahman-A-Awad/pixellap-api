@@ -13,6 +13,8 @@
 #
 # The new build happens next to the live one: if npm ci / the build fails, nothing changes.
 # If the new release does not answer after the switch, the previous one is restored.
+# Then every sitemap page is checked through Nginx (smoke-web.sh: 200 + headers <= 8 KB); a failure
+# also restores the previous release.
 # =============================================================================
 set -Eeuo pipefail
 trap 'echo "✗ deploy-web failed at line $LINENO." >&2' ERR
@@ -33,7 +35,7 @@ ROLLBACK=0
 for arg in "$@"; do
     case "${arg}" in
         --rollback) ROLLBACK=1 ;;
-        -h | --help) sed -n '2,17p' "$0"; exit 0 ;;
+        -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
         *) echo "Unknown option: ${arg}" >&2; exit 2 ;;
     esac
 done
@@ -69,6 +71,11 @@ healthy() {
     return 1
 }
 
+smoke() {
+    step "Smoke check: every page through Nginx (200, headers <= 8 KB)"
+    bash "$(dirname "$(readlink -f "$0")")/smoke-web.sh"
+}
+
 revalidate() {
     step "Refreshing cached pages"
     if ! (cd "${API_DIR}" && php artisan pixellap:revalidate-all --no-interaction); then
@@ -96,6 +103,7 @@ if [[ ${ROLLBACK} -eq 1 ]]; then
     reload_pm2
     healthy || { echo "The previous release does not answer either — check: pm2 logs pixellap-web" >&2; exit 1; }
     revalidate
+    smoke || warn "The rolled-back release fails the smoke check too."
     printf '\n\033[1;32m✓ Rolled back to %s\033[0m\n' "$(basename "${previous}")"
     exit 0
 fi
@@ -147,6 +155,17 @@ if ! healthy; then
 fi
 
 revalidate
+
+if ! smoke; then
+    if [[ -n "${live}" ]]; then
+        warn "Smoke check failed — restoring $(basename "${live}")."
+        switch_to "${live}"
+        reload_pm2
+        healthy || warn "The previous release does not answer either — check: pm2 logs pixellap-web"
+        revalidate
+    fi
+    exit 1
+fi
 
 step "Removing old releases (keeping ${KEEP_RELEASES})"
 mapfile -t all < <(list_releases)

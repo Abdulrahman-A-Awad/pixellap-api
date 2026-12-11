@@ -34,6 +34,7 @@ The files in this folder:
 | `cron/pixellap` | `/etc/cron.d/pixellap` (Laravel scheduler every minute + nightly backup) |
 | `logrotate/pixellap`, `sudoers/pixellap-deploy` | `/etc/logrotate.d/…`, `/etc/sudoers.d/…` |
 | `scripts/deploy-api.sh`, `scripts/deploy-web.sh` | run as `deploy` for every release |
+| `scripts/smoke-web.sh` | run by `deploy-web.sh` after every website deploy (every sitemap page through Nginx: 200 + headers ≤ 8 KB) |
 | `scripts/backup.sh` | run nightly by cron |
 
 ---
@@ -205,6 +206,7 @@ It must end with **"Production checks passed."** — otherwise it lists exactly 
 - [ ] `http://ppixelmedia.com`, `https://www.ppixelmedia.com` and `http://www.ppixelmedia.com` all end on `https://ppixelmedia.com`.
 - [ ] Services, one category page, About and Contact open in both languages; images load.
 - [ ] The 3D hero shows on a desktop browser; the showreel opens and plays.
+- [ ] `bash /var/www/pixellap-api/deploy/scripts/smoke-web.sh` → `✓ smoke` (every page 200, headers ≤ 8 KB).
 - [ ] `https://ppixelmedia.com/sitemap.xml` and `/robots.txt` load and use `https://ppixelmedia.com` URLs.
 - [ ] Contact form: send a message → "sent" message on the page, the email arrives, the lead appears in the admin (bell icon).
 - [ ] Admin: edit a short text (e.g. a FAQ), save → the website shows it within ~10 seconds.
@@ -229,6 +231,11 @@ ssh deploy@187.127.187.118 "~/deploy-web.sh --rollback"   # previous website bui
 (Long form, logged in as deploy: `bash /var/www/pixellap-api/deploy/scripts/deploy-{api,web}.sh`.
 The shortcuts are recreated with:
 `printf '#!/usr/bin/env bash\nexec bash /var/www/pixellap-api/deploy/scripts/deploy-web.sh "$@"\n' > ~/deploy-web.sh && chmod 750 ~/deploy-web.sh`, same for api.)
+
+Every website deploy ends with a **smoke check** (`deploy/scripts/smoke-web.sh`): each page of the sitemap, en + ar,
+requested through Nginx (`--resolve ppixelmedia.com:443:127.0.0.1`). A page that is not 200, or whose response headers
+are larger than 8 KB, fails the deploy and the previous release is restored. Run it any time:
+`bash /var/www/pixellap-api/deploy/scripts/smoke-web.sh` (pre-launch basic auth: `SMOKE_AUTH=preview:<password>`).
 
 API changes that add new UI strings to `database/seeders/data/ui_strings.php` also need
 `php artisan db:seed --class=UiStringSeeder --force && php artisan pixellap:revalidate-all`
@@ -325,6 +332,9 @@ tar -tzf /var/backups/pixellap/storage-LATEST.tar.gz | head
 | Production check | `php artisan pixellap:check-production` |
 | Re-attach the hero loop videos | `php artisan pixellap:attach-hero-media deploy/hero-media` (replaces the hero's 6 files, refreshes the site) |
 | Nginx | `sudo nginx -t` · `tail -f /var/log/nginx/ppixelmedia.com.error.log` |
+| Website smoke check | `bash /var/www/pixellap-api/deploy/scripts/smoke-web.sh` (status + header size of every page, through Nginx) |
+| Update the Nginx snippets after a kit change | `sudo install -m 644 /var/www/pixellap-api/deploy/nginx/snippets/pixellap-proxy.conf /etc/nginx/snippets/ && sudo nginx -t && sudo systemctl reload nginx` |
+| 502 "upstream sent too big header" | a Next.js response header outgrew `proxy_buffer_size` (32k). Find it: `curl -s -o /dev/null -D- -H "Host: ppixelmedia.com" -H "X-Forwarded-Proto: https" -H "X-Forwarded-Host: ppixelmedia.com" http://127.0.0.1:3000/en \| awk '{print length, $1}' \| sort -rn \| head` — fix the header in the website; do not just raise the buffer |
 | Changed `.env` of the API | `bash deploy/scripts/deploy-api.sh` (re-caches the config) |
 | Changed the website `.env` | `bash deploy/scripts/deploy-web.sh` (values are baked into the build) |
 | Firewall / bans | `sudo ufw status` · `sudo fail2ban-client status sshd` |

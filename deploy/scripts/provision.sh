@@ -313,6 +313,9 @@ install -m 644 "${KIT_DIR}"/nginx/snippets/pixellap-acme.conf \
     "${KIT_DIR}"/nginx/snippets/pixellap-ssl.conf \
     "${KIT_DIR}"/nginx/snippets/pixellap-gzip.conf \
     "${KIT_DIR}"/nginx/snippets/pixellap-proxy.conf /etc/nginx/snippets/
+# Proxy buffers live ONLY in snippets/pixellap-proxy.conf. Remove the stray file of the 2026-12-11
+# hotfix (a second proxy_buffer_size in conf.d would hide the snippet value / clash with it).
+rm -f /etc/nginx/conf.d/pixellap-proxy-buffers.conf
 if compgen -G "/etc/nginx/modules-enabled/*brotli*" >/dev/null; then
     install -m 644 "${KIT_DIR}/nginx/snippets/pixellap-brotli.conf" /etc/nginx/snippets/
 else
