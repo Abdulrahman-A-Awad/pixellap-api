@@ -14,6 +14,8 @@ use App\Models\HomeSection;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\ProcessStep;
+use App\Models\Project;
+use App\Models\ProjectVideo;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
@@ -61,6 +63,8 @@ final class ActivityDescriber
             Faq::class => ['area' => 'home', 'the' => 'the FAQ', 'a' => 'an FAQ'],
             ServiceCategory::class => ['area' => 'services', 'the' => 'the service category', 'a' => 'a service category'],
             Service::class => ['area' => 'services', 'the' => 'the service', 'a' => 'a service'],
+            Project::class => ['area' => 'portfolio', 'the' => 'the project', 'a' => 'a project'],
+            ProjectVideo::class => ['area' => 'portfolio', 'the' => 'the project video', 'a' => 'a project video'],
             Page::class => ['area' => 'pages', 'the' => 'the page', 'a' => 'a page'],
             PageBlock::class => ['area' => 'pages', 'the' => 'the page block', 'a' => 'a page block'],
             Setting::class => ['area' => 'settings', 'the' => 'the site setting', 'a' => 'a site setting'],

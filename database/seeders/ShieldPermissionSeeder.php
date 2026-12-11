@@ -24,7 +24,7 @@ class ShieldPermissionSeeder extends Seeder
     /** Permission identifiers of content managed by editors (Shield format). */
     public const CONTENT = [
         'home::section', 'stat', 'process::step', 'client', 'faq',
-        'service::category', 'service', 'page', 'page::block',
+        'service::category', 'service', 'page', 'page::block', 'project',
     ];
 
     /**

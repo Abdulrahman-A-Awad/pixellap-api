@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\PageKey;
+use App\Enums\VideoProvider;
 use App\Models\Client;
 use App\Models\Faq;
 use App\Models\HomeSection;
 use App\Models\Page;
 use App\Models\ProcessStep;
+use App\Models\Project;
+use App\Models\ProjectVideo;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
 use App\Models\Stat;
@@ -19,7 +22,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Read queries behind the public API. Only visible rows, always ordered by `sort`.
@@ -37,6 +42,9 @@ final class PublicContent
 
     /** Image settings: stored as a public-disk path, returned as an absolute URL. */
     public const IMAGE_SETTINGS = ['og_image'];
+
+    /** GET /projects page size (the website's "Load more" step). */
+    public const PROJECTS_PER_PAGE = 12;
 
     /** Week days accepted in `business_hours.days`, Monday first. */
     public const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -156,6 +164,93 @@ final class PublicContent
             ->first();
     }
 
+    /**
+     * Visible projects of visible categories, in display order, with everything a card needs.
+     *
+     * @return Builder<Project>
+     */
+    public function projectQuery(): Builder
+    {
+        return Project::query()
+            ->visible()
+            ->whereHas('serviceCategory', fn (Builder $q) => $q->where('is_visible', true))
+            ->with(['media', 'serviceCategory', 'client', 'videos.media'])
+            ->ordered()
+            ->orderBy('id');
+    }
+
+    /**
+     * GET /projects: one page of cards, optionally one category (slug) and one media type.
+     *
+     * @return LengthAwarePaginator<int, Project>
+     */
+    public function projects(?string $category, ?string $type, int $page, int $perPage = self::PROJECTS_PER_PAGE): LengthAwarePaginator
+    {
+        return $this->projectQuery()
+            ->when($category, fn (Builder $q, string $slug) => $q->whereHas('serviceCategory', fn (Builder $c) => $c->where('slug', $slug)))
+            ->ofType($type)
+            ->paginate(perPage: $perPage, page: max(1, $page));
+    }
+
+    /**
+     * Totals over every visible project (the /work hero line "X projects | Y photos | Z videos").
+     *
+     * @return array{projects: int, photos: int, videos: int}
+     */
+    public function projectTotals(): array
+    {
+        $ids = $this->projectQuery()->reorder()->pluck('projects.id');
+
+        return [
+            'projects' => $ids->count(),
+            'photos' => Media::query()->where('model_type', (new Project)->getMorphClass())
+                ->whereIn('model_id', $ids)->where('collection_name', Project::GALLERY)->count(),
+            'videos' => ProjectVideo::query()->whereIn('project_id', $ids)
+                ->where(fn (Builder $q) => $q->where('provider', '!=', VideoProvider::File->value)
+                    ->orWhereHas('media', fn (Builder $m) => $m->where('collection_name', 'file')))
+                ->count(),
+        ];
+    }
+
+    public function project(string $slug): ?Project
+    {
+        return $this->projectQuery()->where('slug', $slug)->with('services')->first();
+    }
+
+    /** @return Collection<int, Project> featured projects for the home "Selected work" section */
+    public function featuredProjects(int $limit = 6): Collection
+    {
+        return $this->projectQuery()->where('is_featured', true)->limit($limit)->get();
+    }
+
+    /** @return Collection<int, Project> a category page's "Work from this service" row */
+    public function categoryProjects(int $categoryId, int $limit = 6): Collection
+    {
+        return $this->projectQuery()->where('service_category_id', $categoryId)->limit($limit)->get();
+    }
+
+    /** @return Collection<int, Project> other projects of the same category */
+    public function relatedProjects(Project $project, int $limit = 3): Collection
+    {
+        return $this->projectQuery()
+            ->where('service_category_id', $project->service_category_id)
+            ->whereKeyNot($project->getKey())
+            ->limit($limit)
+            ->get();
+    }
+
+    /** The project after this one in display order (wrapping to the first); null when it is the only one. */
+    public function nextProject(Project $project): ?Project
+    {
+        $ids = $this->projectQuery()->reorder()->ordered()->orderBy('id')->pluck('projects.id')->values();
+        $at = $ids->search($project->getKey());
+        if ($at === false || $ids->count() < 2) {
+            return null;
+        }
+
+        return $this->projectQuery()->whereKey($ids[($at + 1) % $ids->count()])->first();
+    }
+
     public function page(string $key): ?Page
     {
         if (PageKey::tryFrom($key) === null) {
@@ -178,7 +273,7 @@ final class PublicContent
         $entries = ['' => $this->latest(HomeSection::query()->visible()->max('updated_at'))];
 
         $pages = Page::query()->with('blocks:id,page_id,updated_at,is_visible')->get()->keyBy(fn (Page $p) => $p->key->value);
-        foreach ([PageKey::About, PageKey::Services, PageKey::Contact] as $key) {
+        foreach ([PageKey::About, PageKey::Services, PageKey::Work, PageKey::Contact] as $key) {
             $page = $pages->get($key->value);
             $entries['/'.$key->value] = $page === null ? null : $this->latest(
                 $page->updated_at,
@@ -188,6 +283,10 @@ final class PublicContent
 
         foreach (ServiceCategory::query()->visible()->ordered()->with('services:id,service_category_id,updated_at')->get() as $category) {
             $entries['/services/'.$category->slug] = $this->latest($category->updated_at, $category->services->max('updated_at'));
+        }
+
+        foreach ($this->projectQuery()->without(['media', 'client', 'videos.media'])->get(['projects.id', 'slug', 'updated_at', 'service_category_id']) as $project) {
+            $entries['/work/'.$project->slug] = $this->latest($project->updated_at);
         }
 
         $out = [];

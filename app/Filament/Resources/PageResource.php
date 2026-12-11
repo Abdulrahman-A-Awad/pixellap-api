@@ -31,7 +31,7 @@ class PageResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     /** Global search (topbar). */
     protected static ?string $recordTitleAttribute = 'title';

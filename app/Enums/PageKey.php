@@ -11,6 +11,7 @@ enum PageKey: string implements HasLabel
     case About = 'about';
     case Services = 'services';
     case Contact = 'contact';
+    case Work = 'work';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum PageKey: string implements HasLabel
             self::About => 'About',
             self::Services => 'Services',
             self::Contact => 'Contact',
+            self::Work => 'Our work',
         };
     }
 

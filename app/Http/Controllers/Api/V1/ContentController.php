@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ProjectIndexRequest;
 use App\Http\Resources\V1\HomeSectionResource;
 use App\Http\Resources\V1\PageResource;
+use App\Http\Resources\V1\ProjectCardResource;
+use App\Http\Resources\V1\ProjectDetailResource;
 use App\Http\Resources\V1\ServiceCategoryDetailResource;
 use App\Http\Resources\V1\ServiceCategoryResource;
 use App\Http\Resources\V1\SiteResource;
@@ -69,6 +72,44 @@ class ContentController extends Controller
             "service-categories/{$slug}",
             [CacheTags::category($slug)],
             fn () => new ServiceCategoryDetailResource($this->content->category($slug) ?? throw new NotFoundHttpException),
+        );
+    }
+
+    /**
+     * GET /projects?category={slug}&type=photo|video&page=N — one page of project cards + the totals
+     * for the /work hero. Each filter combination is its own cache entry under the `projects` tag.
+     */
+    public function projects(ProjectIndexRequest $request): JsonResponse
+    {
+        $category = $request->category();
+        $type = $request->type();
+        $page = $request->page();
+
+        return $this->responder->cached(
+            'projects?'.http_build_query(array_filter(['category' => $category, 'type' => $type, 'page' => $page])),
+            [CacheTags::PROJECTS],
+            function () use ($category, $type, $page): array {
+                $paginator = $this->content->projects($category, $type, $page);
+
+                return [
+                    'items' => ProjectCardResource::collection($paginator->getCollection())->resolve(),
+                    'page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'last_page' => $paginator->lastPage(),
+                    'totals' => $this->content->projectTotals(),
+                ];
+            },
+        );
+    }
+
+    public function project(string $slug): JsonResponse
+    {
+        // `projects` too: the related row and "next project" show other projects.
+        return $this->responder->cached(
+            "projects/{$slug}",
+            [CacheTags::project($slug), CacheTags::PROJECTS],
+            fn () => new ProjectDetailResource($this->content->project($slug) ?? throw new NotFoundHttpException),
         );
     }
 

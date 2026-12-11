@@ -11,6 +11,7 @@ enum HomeSectionKey: string implements HasLabel
     case Hero = 'hero';
     case Stats = 'stats';
     case Services = 'services';
+    case Work = 'work';
     case Process = 'process';
     case Clients = 'clients';
     case About = 'about';
@@ -24,6 +25,7 @@ enum HomeSectionKey: string implements HasLabel
             self::Hero => 'Hero',
             self::Stats => 'Numbers',
             self::Services => 'Our services',
+            self::Work => 'Selected work',
             self::Process => 'How we work',
             self::Clients => 'Clients',
             self::About => 'About teaser',
@@ -39,6 +41,7 @@ enum HomeSectionKey: string implements HasLabel
             self::Hero => 'The first screen: short text, buttons and the loop videos.',
             self::Stats => 'Shown as a strip under “About”. Turn off to hide the numbers.',
             self::Services => 'Cards for each service category (edited under Services).',
+            self::Work => 'Featured portfolio projects with a link to “Our work” (edited under Portfolio).',
             self::Process => 'The steps of how a project runs.',
             self::Clients => 'A row of client logos (hidden while there are none).',
             self::About => 'Short introduction with a photo and a link to the About page.',
@@ -54,6 +57,7 @@ enum HomeSectionKey: string implements HasLabel
             self::Hero => 'Top of the home page. The big headline is the site tagline (Site settings → General); here you edit the short text under it and the two buttons. A “Watch the reel” button is added automatically when a showreel link is set in Site settings.',
             self::Stats => 'A row of number tiles under the “About” section on the home page (and on the About page). The small label and title appear as a heading above the tiles.',
             self::Services => 'The stacked service cards on the home page. The cards come from Services; here you edit the heading and the link on the right of it (“Explore our services”).',
+            self::Work => 'The “Selected work” grid on the home page: up to 6 projects marked “Featured” in Portfolio. Here you edit the heading and the link next to it (default “View all work” → /work).',
             self::Process => 'The “How we work” steps on the home page, connected by a line.',
             self::Clients => 'A scrolling row of client logos on the home page.',
             self::About => 'The photo + short introduction on the home page, with the numbers strip below it.',
@@ -75,6 +79,7 @@ enum HomeSectionKey: string implements HasLabel
             self::Clients => 'This section stays hidden on the website until you add at least one client logo.',
             self::Faq => 'This section stays hidden on the website until you add at least one question.',
             self::Services => 'This section stays hidden on the website until at least one service category is visible (Services).',
+            self::Work => 'This section stays hidden on the website until at least one visible project is marked “Featured” (Portfolio).',
             default => null,
         };
     }
@@ -95,6 +100,7 @@ enum HomeSectionKey: string implements HasLabel
             // The columns are kept; the API returns them as null.
             self::Hero => ['subtitle', 'cta', 'cta2', 'media'],
             self::Services => [...$base, 'cta'],
+            self::Work => [...$base, 'cta'],
             self::About => [...$base, 'cta', 'image'],
             // The banner shows a title, a short text and one button (no eyebrow, no image).
             self::ContactCta => ['title', 'subtitle', 'cta'],

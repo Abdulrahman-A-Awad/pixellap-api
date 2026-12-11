@@ -103,4 +103,19 @@ return [
         ],
         'blocks' => [],
     ],
+
+    // The portfolio index (/work): title + subtitle of the hero, SEO. The projects are under Portfolio.
+    'work' => [
+        'title' => ['en' => 'Our work', 'ar' => 'أعمالنا'],
+        'subtitle' => [
+            'en' => 'Photo, video and brand projects for teams across the UAE.',
+            'ar' => 'مشاريع تصوير وفيديو وهويات بصرية لفرق العمل في أنحاء الإمارات.',
+        ],
+        'seo_title' => ['en' => 'Our Work | Pixellap', 'ar' => 'أعمالنا | بكسل لاب'],
+        'seo_description' => [
+            'en' => 'Selected photography, video production and brand identity projects by Pixellap, a creative media agency in the UAE.',
+            'ar' => 'مشاريع مختارة في التصوير وإنتاج الفيديو والهوية البصرية من بكسل لاب، وكالة إعلامية إبداعية في الإمارات.',
+        ],
+        'blocks' => [],
+    ],
 ];

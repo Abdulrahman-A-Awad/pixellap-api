@@ -188,7 +188,9 @@ class ContentApiTest extends TestCase
         foreach (['/en', '/ar', '/en/about', '/ar/contact', '/en/services', "/ar/services/{$slug}"] as $path) {
             $this->assertContains($path, $paths);
         }
-        $this->assertSame(2 * (4 + ServiceCategory::query()->visible()->count()), $paths->count());
+        // Home, about, services, work, contact + one page per category (no projects in the base seed).
+        $this->assertSame(2 * (5 + ServiceCategory::query()->visible()->count()), $paths->count());
+        $this->assertContains('/ar/work', $paths);
     }
 
     public function test_responses_are_cached_until_content_changes(): void

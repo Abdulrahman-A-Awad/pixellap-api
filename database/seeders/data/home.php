@@ -40,6 +40,16 @@ return [
             'cta_label' => ['en' => 'Explore our services', 'ar' => 'استكشف خدماتنا'],
             'cta_url' => '/services',
         ],
+        'work' => [
+            'eyebrow' => ['en' => 'Selected work', 'ar' => 'أعمال مختارة'],
+            'title' => ['en' => 'Stories we have told with light and pixels.', 'ar' => 'قصص رويناها بالضوء والبكسل.'],
+            'subtitle' => [
+                'en' => 'A few recent projects in photo, video and brand design.',
+                'ar' => 'مجموعة من أحدث مشاريعنا في التصوير والفيديو وتصميم الهويات.',
+            ],
+            'cta_label' => ['en' => 'View all work', 'ar' => 'عرض جميع الأعمال'],
+            'cta_url' => '/work',
+        ],
         'process' => [
             'eyebrow' => ['en' => 'How we work', 'ar' => 'منهجية عملنا'],
             'title' => ['en' => 'A clear process, from brief to launch.', 'ar' => 'منهجية واضحة من الفكرة إلى الإطلاق.'],

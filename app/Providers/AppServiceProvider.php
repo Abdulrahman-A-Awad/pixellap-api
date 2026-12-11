@@ -10,6 +10,8 @@ use App\Models\HomeSection;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\ProcessStep;
+use App\Models\Project;
+use App\Models\ProjectVideo;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
@@ -45,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
     public const CONTENT_MODELS = [
         Setting::class, UiString::class, HomeSection::class, Stat::class, ProcessStep::class,
         Client::class, Faq::class, ServiceCategory::class, Service::class, Page::class, PageBlock::class,
+        Project::class, ProjectVideo::class,
     ];
 
     /**

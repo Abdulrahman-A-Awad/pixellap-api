@@ -8,10 +8,12 @@ use App\Console\Commands\CheckProduction;
 use App\Enums\HomeSectionKey;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\HomeSectionResource;
+use App\Filament\Resources\ProjectResource;
 use App\Filament\Resources\ServiceCategoryResource;
 use App\Filament\Resources\UserResource;
 use App\Models\Client;
 use App\Models\HomeSection;
+use App\Models\Project;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
 use App\Models\Stat;
@@ -86,6 +88,11 @@ final class WebsiteReadiness
         $placeholderStats = Stat::query()->get()->filter(fn (Stat $stat): bool => collect($stat->getTranslations('label'))
             ->contains(fn (?string $label): bool => collect(self::PLACEHOLDER_MARKERS)->contains(fn (string $m): bool => str_contains((string) $label, $m))));
 
+        // Portfolio: at least 3 visible REAL projects (seeded samples do not count and are listed).
+        $projects = Project::query()->visible()->get();
+        $samples = $projects->filter(fn (Project $p): bool => $p->isSample())->map(fn (Project $p): string => $p->getTranslation('title', 'en'))->values();
+        $realProjects = $projects->count() - $samples->count();
+
         $logos = Client::query()->visible()->whereHas('media', fn ($q) => $q->where('collection_name', 'logo'))->count();
 
         return [
@@ -100,6 +107,9 @@ final class WebsiteReadiness
             self::check('clients', 'Client logos added', $logos > 0, null, $editSection($clientsSection)),
             self::check('categories', 'Every service has an icon and a cover photo', $categoriesMissing->isEmpty(),
                 $categoriesMissing->isEmpty() ? null : $categoriesMissing->values()->all(), ServiceCategoryResource::getUrl('index')),
+            self::check('projects', 'Add at least 3 projects', $realProjects >= 3 && $samples->isEmpty(),
+                // Details: the sample titles still online (they carry the "Sample — replace" marker), shown as typed.
+                $samples->isEmpty() ? null : $samples->all(), ProjectResource::getUrl('index')),
             self::check('stats', 'Real numbers instead of placeholders', $placeholderStats->isEmpty(),
                 $placeholderStats->isEmpty() ? null : $placeholderStats->map(fn (Stat $s): string => (string) $s->label)->values()->all(), $editSection($statsSection)),
             self::check('og_image', 'Social sharing image uploaded', Setting::imageUrl('og_image') !== null, null, $settings),

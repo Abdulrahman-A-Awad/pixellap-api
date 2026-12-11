@@ -72,6 +72,10 @@ final class PermissionMatrix
                 'label' => 'Services', 'help' => 'Service categories, the services inside them and their FAQs.', 'icon' => 'heroicon-o-squares-2x2',
                 'ids' => ['service::category', 'service'], 'shared' => ['faq'], 'actions' => self::ACTIONS,
             ],
+            'portfolio' => [
+                'label' => 'Portfolio', 'help' => 'Projects in “Our work”: photos, videos and their links to services.', 'icon' => 'heroicon-o-photo',
+                'ids' => ['project'], 'shared' => [], 'actions' => self::ACTIONS,
+            ],
             'pages' => [
                 'label' => 'Pages', 'help' => 'About and other pages, and their content blocks.', 'icon' => 'heroicon-o-document-text',
                 'ids' => ['page', 'page::block'], 'shared' => [], 'actions' => self::ACTIONS,

@@ -23,6 +23,7 @@ use App\Models\ContactMessage;
 use App\Models\Faq;
 use App\Models\HomeSection;
 use App\Models\ProcessStep;
+use App\Models\Project;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
 use App\Models\Stat;
@@ -304,7 +305,7 @@ class AdminSimplifiedPanelTest extends TestCase
         $checks = collect(WebsiteReadiness::checks())->keyBy('key');
 
         // Fresh seed: placeholders everywhere.
-        foreach (['contact', 'hero_videos', 'showreel', 'clients', 'categories', 'stats', 'og_image', 'default_admin'] as $key) {
+        foreach (['contact', 'hero_videos', 'showreel', 'clients', 'categories', 'projects', 'stats', 'og_image', 'default_admin'] as $key) {
             $this->assertFalse($checks[$key]['ok'], $key);
             $this->assertNotNull($checks[$key]['url'], $key);
         }
@@ -343,6 +344,11 @@ class AdminSimplifiedPanelTest extends TestCase
 
         foreach (Stat::all() as $stat) {
             $stat->setTranslations('label', ['en' => 'Projects', 'ar' => 'مشروع'])->save();
+        }
+
+        $category = ServiceCategory::query()->firstOrFail();
+        foreach (['one', 'two', 'three'] as $i => $slug) {
+            Project::create(['slug' => "real-{$slug}", 'title' => ['en' => "Real {$slug}", 'ar' => "مشروع {$slug}"], 'service_category_id' => $category->id, 'sort' => $i + 1]);
         }
 
         $owner = $this->userWithRole('super_admin');

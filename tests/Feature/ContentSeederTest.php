@@ -50,7 +50,7 @@ class ContentSeederTest extends TestCase
         $this->assertSame(43, Service::count());
         $this->assertSame(6, Faq::query()->forHome()->count());
         $this->assertSame(6 + 12, Faq::count());
-        $this->assertSame(3, Page::count());
+        $this->assertSame(4, Page::count()); // about, services, contact, work
         $this->assertSame(4, PageBlock::count());
     }
 

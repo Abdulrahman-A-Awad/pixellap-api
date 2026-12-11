@@ -44,7 +44,9 @@ class MediaResource extends JsonResource
             'mime' => $media->mime_type,
             'width' => is_numeric($width) ? (int) $width : null,
             'height' => is_numeric($height) ? (int) $height : null,
-            'alt' => ($media->model !== null ? PublicContent::labelOf($media->model) : null) ?? '',
+            'alt' => self::localized($media->getCustomProperty('alt'))
+                ?? ($media->model !== null ? PublicContent::labelOf($media->model) : null)
+                ?? '',
             'conversions' => $this->isConvertible($media)
                 ? array_map(
                     fn (string $name): string => $media->hasGeneratedConversion($name) ? $media->getFullUrl($name) : $original,
@@ -54,7 +56,26 @@ class MediaResource extends JsonResource
         ];
     }
 
-    private function isConvertible(Media $media): bool
+    /**
+     * A per-file {en, ar} custom property (gallery alt text / caption) in the current locale, falling
+     * back to English; null when empty.
+     */
+    protected static function localized(mixed $value): ?string
+    {
+        if (! is_array($value)) {
+            return null;
+        }
+        foreach ([app()->getLocale(), 'en'] as $locale) {
+            $text = $value[$locale] ?? null;
+            if (is_string($text) && trim($text) !== '') {
+                return trim($text);
+            }
+        }
+
+        return null;
+    }
+
+    protected function isConvertible(Media $media): bool
     {
         $mime = (string) $media->mime_type;
 

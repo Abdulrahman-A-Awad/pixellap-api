@@ -9,6 +9,7 @@ use App\Models\Concerns\IsContent;
 use App\Models\Concerns\IsSortable;
 use App\Support\MimeTypes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\MediaLibrary\HasMedia;
 
@@ -33,6 +34,12 @@ class Client extends Model implements HasMedia, Sortable
             'sort' => 'integer',
             'is_visible' => 'boolean',
         ];
+    }
+
+    /** @return HasMany<Project, $this> */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
     }
 
     public function registerMediaCollections(): void

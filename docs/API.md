@@ -15,7 +15,7 @@ that file into the Next.js app unchanged.
 1. [Conventions](#conventions)
 2. [Endpoints](#endpoints): [site](#get-site) · [home](#get-home) · [pages](#get-pageskey) ·
    [service categories](#get-service-categories) · [category](#get-service-categoriesslug) ·
-   [sitemap](#get-sitemap) · [contact](#post-contact)
+   [projects](#get-projects) · [project](#get-projectsslug) · [sitemap](#get-sitemap) · [contact](#post-contact)
 3. [Errors](#errors)
 4. [Caching and revalidation](#caching-and-revalidation)
 
@@ -94,6 +94,8 @@ Rate limit for all GET endpoints: **120 requests/minute per IP**. All of them si
 | GET | `/pages/{key}` | `page:{key}` | `PageResponse` |
 | GET | `/service-categories` | `categories` | `ServiceCategoriesResponse` |
 | GET | `/service-categories/{slug}` | `category:{slug}` | `ServiceCategoryResponse` |
+| GET | `/projects` | `projects` | `ProjectsResponse` |
+| GET | `/projects/{slug}` | `project:{slug}`, `projects` | `ProjectResponse` |
 | GET | `/sitemap` | `sitemap` | `SitemapResponse` |
 | POST | `/contact` | — | `ContactResponse` |
 
@@ -842,7 +844,7 @@ instead of the scene on phones and low-power devices. Two orientations, each wit
 
 ### GET /pages/{key}
 
-`key` ∈ `about` · `services` · `contact`. Any other key returns **404**. The response contains the page header,
+`key` ∈ `about` · `services` · `contact` · `work` (the /work hero: title, subtitle, SEO). Any other key returns **404**. The response contains the page header,
 SEO, an optional hero image, and visible **blocks**, a union discriminated by `type`:
 
 | type | Fields (besides `id`, `type`, `title`) |
@@ -1163,6 +1165,104 @@ A hidden or unknown slug returns **404**: call `notFound()`.
 }
 ```
 
+### GET /projects
+
+The portfolio ("Our work"): one page of **project cards** (12 per page) in display order, visible
+projects of visible categories only, plus `totals` over **every** visible project (the /work hero line
+"X projects | Y photos | Z videos").
+
+| Query | Values | |
+|---|---|---|
+| `category` | a category slug | only that category; an unknown or hidden slug → `items: []` |
+| `type` | `photo` \| `video` | projects with at least one gallery photo / one video |
+| `page` | 1–1000 | default 1 |
+
+A badly formed value (`type=audio`, `category=Bad Slug`) → **422**. Each combination is cached separately
+under the `projects` tag.
+
+`GET /api/v1/projects?category=brand-identity-design&page=1&locale=en`
+
+```json
+// 200
+{
+  "data": {
+    "items": [
+      {
+        "slug": "desert-bloom-rebrand",
+        "title": "Desert Bloom rebrand",
+        "summary": "A calmer, more confident identity for a Dubai florist.",
+        "category": { "slug": "brand-identity-design", "title": "Brand Identity & Design" },
+        "client": "Desert Bloom",
+        "year": 2026,
+        "is_featured": true,
+        "cover": {
+          "url": "https://api.ppixelmedia.com/storage/120/cover.jpg",
+          "mime": "image/jpeg", "width": 3000, "height": 2000, "alt": "Desert Bloom rebrand",
+          "conversions": { "thumb": "…/conversions/cover-thumb.webp", "md": "…-md.webp", "lg": "…-lg.webp" },
+          "xl": "https://api.ppixelmedia.com/storage/120/cover.jpg",
+          "placeholder": "data:image/webp;base64,UklGRl…",
+          "caption": null
+        },
+        "photos_count": 12,
+        "videos_count": 1,
+        "preview": { "url": "https://api.ppixelmedia.com/storage/131/teaser.mp4", "mime": "video/mp4" }
+      }
+    ],
+    "page": 1,
+    "per_page": 12,
+    "total": 1,
+    "last_page": 1,
+    "totals": { "projects": 9, "photos": 84, "videos": 6 }
+  },
+  "meta": { "locale": "en", "generated_at": "2026-12-11T10:00:00+04:00" }
+}
+```
+
+- `cover` is a **ProjectImage**: a MediaAsset + `xl` (2560 px WebP; the original when not generated),
+  `placeholder` (tiny blurred WebP `data:` URI for `placeholder="blur"`, or null) and `caption`.
+- `client` is null without a (visible) client. `preview` = the first uploaded short clip (muted hover
+  preview), or null.
+
+### GET /projects/{slug}
+
+One project: the card fields + `description` (HTML), `seo`, `services` (sub-services with the `anchor`
+of their card on the category page: `/services/{category.slug}#{anchor}`), `gallery` (ProjectImage[] in
+the editor's order; `alt` = the photo's own alt text, else the project title), `videos`, `og_image`
+(1200×630 JPG crop of the cover for link previews), `related` (up to 3 other projects of the same
+category, cards) and `next` (the next project in display order, wrapping to the first; null when there
+is only one). A hidden or unknown slug, or a project of a hidden category → **404**.
+
+```json
+// 200 (abridged)
+{
+  "data": {
+    "slug": "desert-bloom-rebrand",
+    "title": "Desert Bloom rebrand",
+    "…card fields…": "…",
+    "description": "<p>The brief, the idea and the result.</p>",
+    "seo": { "title": null, "description": null },
+    "services": [{ "title": "Logo Design", "anchor": "logo-design" }],
+    "gallery": [{ "url": "…", "alt": "Logo on the shop sign", "caption": "Al Wasl, Dubai", "xl": "…", "placeholder": "data:…", "…": "…" }],
+    "videos": [
+      { "id": 4, "provider": "youtube", "title": "Launch film", "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "file": null, "thumbnail": { "url": "…/thumbnail-4.jpg", "…": "…" } },
+      { "id": 5, "provider": "file", "title": null, "url": null, "file": { "url": "…/teaser.mp4", "mime": "video/mp4" }, "thumbnail": { "url": "…/poster.jpg", "…": "…" } }
+    ],
+    "og_image": "https://api.ppixelmedia.com/storage/120/conversions/cover-og.jpg",
+    "related": [],
+    "next": { "slug": "pearl-packaging", "title": "Pearl packaging", "cover": { "…": "…" } },
+    "updated_at": "2026-12-11T10:00:00+04:00"
+  }
+}
+```
+
+**Videos.** `youtube` / `vimeo`: `url` is the canonical watch URL. Build the privacy-friendly embed
+(youtube-nocookie / `dnt=1`) and load it **on click** only; `thumbnail` is the provider thumbnail, downloaded
+when the link was saved (null if the lookup failed). `file`: an uploaded short clip (≤ 40 MB, MP4/WebM)
+with its poster in `thumbnail`. Play it muted and inline.
+
+**Home and category pages.** `/home` has a `work` section (`projects`: up to 6 **featured** cards) and
+`/service-categories/{slug}` a `projects` array (up to 6 cards of that category). Both are `[]` when
+there is nothing to show; hide the block then.
 ### GET /sitemap
 
 Every public URL, in both locales, with the date of its last content change. Locale is not needed.
@@ -1417,10 +1517,13 @@ and answer 2xx. The API sends **one** request per admin action (tags are dedupli
 |---|---|
 | Settings, interface strings | `site`, `home` |
 | Home section | `home`, `sitemap` |
-| Stat, process step, client | `home` |
+| Stat, process step | `home` |
+| Client | `home`, `projects` (cards show the client) |
 | FAQ without category / with category | `home` / `category:{slug}` (old and new when moved) |
-| Service category | `site`, `home`, `categories`, `sitemap`, `category:{slug}` (old and new slug) |
-| Service | `home`, `categories`, `sitemap`, `category:{slug}` (old and new parent) |
+| Service category | `site`, `home`, `categories`, `sitemap`, `projects`, `category:{slug}` (old and new slug) |
+| Service | `home`, `categories`, `sitemap`, `projects`, `category:{slug}` (old and new parent) |
+| Project | `projects`, `home`, `sitemap`, `project:{slug}` (old and new slug), `category:{slug}` (old and new category) |
+| Project video, gallery photo (alt text, order) | the tags of its project |
 | Page, page block | `page:{key}`, `sitemap` |
 | Media upload / edit / delete | the tags of the model that owns the file |
 | Drag-and-drop reorder of any table | the tags of the reordered rows |

@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
  * One home section, discriminated by `key`. Common fields + section-specific data:
  *  stats       → items      [{value, prefix, suffix, label}]
  *  services    → categories [{slug, title, excerpt, icon, cover, services: [title]}]
+ *  work        → projects   [ProjectCard] (featured, max 6)
  *  process     → steps      [{title, description}]
  *  clients     → items      [{name, url, logo}]
  *  faq         → faqs       [{id, question, answer}]
@@ -65,6 +66,9 @@ class HomeSectionResource extends Resource
                     'cover' => MediaResource::fromModel($c, 'cover'),
                     'services' => $c->services->map(fn (Service $s): string => (string) $s->title)->all(),
                 ])->all(),
+            ],
+            HomeSectionKey::Work => [
+                'projects' => ProjectCardResource::collection($content->featuredProjects())->resolve(),
             ],
             HomeSectionKey::Process => [
                 'steps' => $content->processSteps()->map(fn (ProcessStep $p): array => [

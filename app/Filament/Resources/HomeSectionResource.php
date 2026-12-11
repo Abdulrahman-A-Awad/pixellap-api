@@ -14,6 +14,7 @@ use App\Models\Client;
 use App\Models\Faq;
 use App\Models\HomeSection;
 use App\Models\ProcessStep;
+use App\Models\Project;
 use App\Models\ServiceCategory;
 use App\Models\Stat;
 use App\Support\MimeTypes;
@@ -254,6 +255,7 @@ class HomeSectionResource extends Resource
             HomeSectionKey::Clients => Client::query(),
             HomeSectionKey::Faq => Faq::query()->whereNull('service_category_id'),
             HomeSectionKey::Services => ServiceCategory::query(),
+            HomeSectionKey::Work => Project::query()->where('is_featured', true),
             default => null,
         };
 

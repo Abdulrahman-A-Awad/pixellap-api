@@ -6,6 +6,7 @@ namespace App\Http\Resources\V1;
 
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Services\PublicContent;
 use App\Support\ServiceAnchors;
 use Illuminate\Http\Request;
 
@@ -38,6 +39,8 @@ class ServiceCategoryDetailResource extends Resource
                 ->map(fn (Service $service) => (new ServiceResource($service))->withAnchor($anchors[$service->id]))
                 ->values(),
             'faqs' => FaqResource::collection($category->faqs),
+            // "Work from this service": up to 6 visible projects of this category (cards).
+            'projects' => ProjectCardResource::collection(app(PublicContent::class)->categoryProjects($category->id)),
             'updated_at' => $category->updated_at?->toIso8601String(),
         ];
     }

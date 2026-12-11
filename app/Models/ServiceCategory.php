@@ -47,6 +47,12 @@ class ServiceCategory extends Model implements HasMedia, Sortable
         return $this->hasMany(Faq::class);
     }
 
+    /** @return HasMany<Project, $this> */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
     /** @return HasMany<ContactMessage, $this> */
     public function contactMessages(): HasMany
     {

@@ -149,6 +149,7 @@ export type HomeSectionKey =
   | 'hero'
   | 'stats'
   | 'services'
+  | 'work'
   | 'process'
   | 'clients'
   | 'about'
@@ -162,7 +163,7 @@ interface HomeSectionBase<K extends HomeSectionKey> {
   eyebrow: string | null;
   title: string | null;
   subtitle: PlainText | null;
-  /** hero, services, about, contact_cta */
+  /** hero, services, work, about, contact_cta */
   cta: Link | null;
   /** hero only */
   cta2: Link | null;
@@ -230,6 +231,10 @@ export interface StatsSection extends HomeSectionBase<'stats'> {
 export interface ServicesSection extends HomeSectionBase<'services'> {
   categories: HomeCategoryCard[];
 }
+/** "Selected work": up to 6 featured projects; `cta` defaults to "View all work" → /work. Hidden on the site when empty. */
+export interface WorkSection extends HomeSectionBase<'work'> {
+  projects: ProjectCard[];
+}
 export interface ProcessSection extends HomeSectionBase<'process'> {
   steps: ProcessStep[];
 }
@@ -249,6 +254,7 @@ export type HomeSection =
   | HeroSection
   | StatsSection
   | ServicesSection
+  | WorkSection
   | ProcessSection
   | ClientsSection
   | AboutSection
@@ -259,7 +265,7 @@ export type HomeResponse = ApiEnvelope<HomeSection[]>;
 
 /* ─────────────────────────────── /pages/{key} ─────────────────────────────── */
 
-export type PageKey = 'about' | 'services' | 'contact';
+export type PageKey = 'about' | 'services' | 'contact' | 'work';
 
 export type PageBlockType = 'text' | 'image_text' | 'mission_vision' | 'values' | 'cta';
 
@@ -366,15 +372,94 @@ export interface ServiceCategoryDetail {
   hero_video: MediaAsset | null;
   services: Service[];
   faqs: Faq[];
+  /** "Work from this service": up to 6 visible projects of this category ([] = hide the row). */
+  projects: ProjectCard[];
   updated_at: IsoDate | null;
 }
 
 export type ServiceCategoryResponse = ApiEnvelope<ServiceCategoryDetail>;
 
+/* ──────────────────────────────── /projects ───────────────────────────────── */
+
+/** A project photo: MediaAsset + inline blur placeholder, 2560 px rendition and caption. */
+export interface ProjectImage extends MediaAsset {
+  /** 2560 px WebP for the lightbox (gallery); falls back to lg / the original. */
+  xl: string;
+  /** Tiny blurred WebP as a `data:` URI (~0.5 KB) for `placeholder="blur"`; null until generated. */
+  placeholder: string | null;
+  /** Per-photo caption (gallery) in the current locale; null when empty. */
+  caption: string | null;
+}
+
+/** A project as a card: /projects, home "Selected work", category pages, related projects. */
+export interface ProjectCard {
+  slug: string;
+  title: string;
+  summary: string | null;
+  category: { slug: string; title: string } | null;
+  /** Client name (visible clients only). */
+  client: string | null;
+  year: number | null;
+  is_featured: boolean;
+  cover: ProjectImage | null;
+  photos_count: number;
+  videos_count: number;
+  /** First uploaded short clip: a muted hover preview. */
+  preview: { url: string; mime: string } | null;
+}
+
+export type ProjectVideoProvider = 'youtube' | 'vimeo' | 'file';
+
+export interface ProjectVideo {
+  id: number;
+  provider: ProjectVideoProvider;
+  title: string | null;
+  /** youtube / vimeo: canonical watch URL (build the privacy-friendly embed from it). null for files. */
+  url: string | null;
+  /** file: the uploaded clip (MP4 / WebM). null for links. */
+  file: { url: string; mime: string } | null;
+  /** youtube / vimeo: downloaded thumbnail; file: its poster. */
+  thumbnail: MediaAsset | null;
+}
+
+/** GET /projects?category=&type=photo|video&page= */
+export interface ProjectsPage {
+  items: ProjectCard[];
+  page: number;
+  /** 12 */
+  per_page: number;
+  total: number;
+  last_page: number;
+  /** Over EVERY visible project (not the filter): the /work hero line. */
+  totals: { projects: number; photos: number; videos: number };
+}
+
+export type ProjectsResponse = ApiEnvelope<ProjectsPage>;
+
+export interface ProjectDetail extends ProjectCard {
+  description: Html | null;
+  seo: Seo;
+  /** Sub-services in display order; link to /services/{category.slug}#{anchor}. */
+  services: { title: string; anchor: string }[];
+  /** Gallery in the editor's order. */
+  gallery: ProjectImage[];
+  /** Links and uploaded clips in the editor's order. */
+  videos: ProjectVideo[];
+  /** 1200×630 JPG crop of the cover for link previews; null without a cover. */
+  og_image: string | null;
+  /** Up to 3 other projects of the same category. */
+  related: ProjectCard[];
+  /** The next project in display order (wraps around); null when it is the only one. */
+  next: { slug: string; title: string; cover: ProjectImage | null } | null;
+  updated_at: IsoDate | null;
+}
+
+export type ProjectResponse = ApiEnvelope<ProjectDetail>;
+
 /* ──────────────────────────────── /sitemap ────────────────────────────────── */
 
 export interface SitemapEntry {
-  /** "/en", "/ar/about", "/en/services/brand-identity-design", … */
+  /** "/en", "/ar/about", "/en/services/brand-identity-design", "/ar/work", "/en/work/{slug}", … */
   path: string;
   locale: Locale;
   updated_at: IsoDate | null;
@@ -413,8 +498,10 @@ export type CacheTag =
   | 'home'
   | 'categories'
   | 'sitemap'
+  | 'projects'
   | `category:${string}`
-  | `page:${PageKey}`;
+  | `page:${PageKey}`
+  | `project:${string}`;
 
 /** Body of POST {FRONTEND_REVALIDATE_URL} (header X-Revalidate-Secret). */
 export interface RevalidatePayload {

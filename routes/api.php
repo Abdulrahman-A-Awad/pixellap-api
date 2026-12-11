@@ -25,6 +25,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('pages/{key}', 'page')->name('pages.show');
             Route::get('service-categories', 'categories')->name('service-categories.index');
             Route::get('service-categories/{slug}', 'category')->name('service-categories.show');
+            Route::get('projects', 'projects')->name('projects.index');
+            Route::get('projects/{slug}', 'project')->name('projects.show');
             Route::get('sitemap', 'sitemap')->name('sitemap');
         });
 

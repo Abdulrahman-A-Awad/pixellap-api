@@ -822,3 +822,21 @@ a.fi-wi-stats-overview-stat:hover {
 .fi-simple-main .fi-btn {
     padding-block: 0.65rem;
 }
+
+/* Portfolio: cover / gallery thumbnails in tables, video link thumbnail in the form. */
+.px-cover-thumb {
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+.px-video-thumb {
+    display: block;
+    width: 100%;
+    max-width: 16rem;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+.px-muted {
+    color: rgb(var(--gray-500));
+    font-size: 0.875rem;
+}

@@ -119,6 +119,25 @@ This repo is the Laravel API + Filament admin. A separate Next.js app (`../pixel
   nobody can delete/deactivate themselves (also enforced in `Gate::before` for super admins).
 - Table reorder (`->reorderable('sort')`) writes with a query update — no model events fire (no activity log).
 
+## Portfolio ("Our work")
+
+- `Project` (slug from the EN title, category required, optional client / sub-services `project_service` / year,
+  `is_featured`, SEO) + `ProjectVideo` (`project_videos`: provider youtube|vimeo|file). Media: project `cover` (single)
+  and `gallery` (many, `order_column`; per-photo `alt` / `caption` {en, ar} in custom properties), extra conversions
+  `xl` 2560 (gallery), `og` 1200×630 JPG (cover), `blur` 32 w (inline placeholder). Uploaded clips are video rows
+  (provider `file`) with their own `file` + `poster` media — NOT a collection on the project (each clip has a poster,
+  title and order). Links: `App\Support\VideoUrl` parses YouTube/Vimeo (mirror of the website's `lib/video.ts`);
+  `ProjectVideo::saving` derives provider + canonical URL, `saved` downloads the thumbnail through `Http` (never throws).
+- Admin `ProjectResource` (Content → Portfolio, sort 3; Pages moved to 4): repeaters `videoLinks` / `shortVideos` (scoped
+  hasMany on the same table), `GalleryRelationManager` ("Photos" tab: alt/caption, reorder; auth = the project's policy).
+  Sub-services are filtered by category; `syncServicesToCategory()` after save. Roles matrix row `portfolio`.
+- API: `GET /projects?category=&type=photo|video&page=` (12/page + `totals`), `GET /projects/{slug}` (gallery, videos,
+  related, next, `og_image`), `/home` section `work` (≤ 6 featured), category detail `projects` (≤ 6). Tags `projects`,
+  `project:{slug}` (+ home, sitemap, category). Client / category / service changes also send `projects`.
+- `/work` hero copy = `Page` key `work`. Home section `work` sits after `services`. Readiness: "Add at least 3 projects"
+  (samples never count and stay listed). Samples: `php artisan db:seed --class=SampleProjectSeeder` (opt-in, idempotent,
+  copies photos already on the site; titles start with `Project::SAMPLE_MARKER`).
+
 ## Public API & revalidation
 
 - Contract for the frontend: `docs/API.md` + `docs/api-types.ts`. **Update both whenever a V1 resource changes.**
