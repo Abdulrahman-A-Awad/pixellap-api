@@ -137,7 +137,11 @@ export interface Site {
   settings: SiteSettings;
   /** Flat map of interface strings, e.g. { "nav.services": "Services", "form.success": "…" }. */
   ui_strings: Record<string, string>;
-  nav: { categories: NavCategory[] };
+  nav: {
+    categories: NavCategory[];
+    /** false while no project is visible: hide "Our work" (nav, home section, category rows) and noindex /work. */
+    has_work: boolean;
+  };
   locales: Locale[];
 }
 

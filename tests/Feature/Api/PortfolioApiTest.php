@@ -234,6 +234,30 @@ class PortfolioApiTest extends TestCase
         $this->assertNotContains('/en/work/unlisted', $paths);
     }
 
+    public function test_the_portfolio_hides_itself_while_no_project_is_visible(): void
+    {
+        $sitemap = fn (): array => collect($this->api('sitemap')->json('data'))->pluck('path')->all();
+
+        $this->api('site')->assertJsonPath('data.nav.has_work', false);
+        $this->assertNotContains('/en/work', $sitemap());
+
+        $project = $this->project('first', ['is_visible' => false]);
+        $this->assertContains('site', CacheTags::for($project), 'the nav refreshes with the first visible project');
+        $this->app->terminate();
+        $this->api('site')->assertJsonPath('data.nav.has_work', false);
+
+        $project->update(['is_visible' => true]);
+        $this->app->terminate();
+        $this->api('site')->assertJsonPath('data.nav.has_work', true);
+        $this->assertContains('/en/work', $sitemap());
+        $this->assertContains('/ar/work/first', $sitemap());
+
+        // A visible project in a hidden category does not count.
+        $project->serviceCategory->update(['is_visible' => false]);
+        $this->app->terminate();
+        $this->api('site')->assertJsonPath('data.nav.has_work', false);
+    }
+
     /* ────────────────────────────── Revalidation tags ────────────────────────────── */
 
     public function test_project_changes_revalidate_lists_its_page_home_sitemap_and_categories(): void
@@ -241,14 +265,14 @@ class PortfolioApiTest extends TestCase
         $project = $this->project('tagged');
 
         $this->assertEqualsCanonicalizing(
-            ['projects', 'home', 'sitemap', 'project:tagged', 'category:brand-identity-design'],
+            ['projects', 'home', 'sitemap', 'site', 'project:tagged', 'category:brand-identity-design'],
             CacheTags::for($project),
         );
 
         // Moved to another category with a new slug: old and new pages both refresh.
         $project->fill(['slug' => 'renamed', 'service_category_id' => $this->category('digital-marketing')->id]);
         $this->assertEqualsCanonicalizing(
-            ['projects', 'home', 'sitemap', 'project:renamed', 'project:tagged', 'category:digital-marketing', 'category:brand-identity-design'],
+            ['projects', 'home', 'sitemap', 'site', 'project:renamed', 'project:tagged', 'category:digital-marketing', 'category:brand-identity-design'],
             CacheTags::for($project),
         );
         $project->save();

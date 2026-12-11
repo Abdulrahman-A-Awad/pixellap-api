@@ -29,6 +29,8 @@ class SiteResource extends Resource
                     'title' => (string) $c->title,
                     'sort' => $c->sort,
                 ])->all(),
+                // false while no project is visible: the website hides "Our work" everywhere.
+                'has_work' => $content->hasProjects(),
             ],
             'locales' => array_values((array) config('app.available_locales')),
         ];

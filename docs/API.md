@@ -1260,6 +1260,10 @@ is only one). A hidden or unknown slug, or a project of a hidden category → **
 when the link was saved (null if the lookup failed). `file`: an uploaded short clip (≤ 40 MB, MP4/WebM)
 with its poster in `thumbnail`. Play it muted and inline.
 
+**Nothing to show.** `/site` → `nav.has_work` is false while no project is visible (in a visible category):
+hide the "Our work" nav item; `/home` `work` and category `projects` are `[]`; `/sitemap` leaves `/work` out.
+The first / last visible project sends the `site` tag too, so the nav follows.
+
 **Home and category pages.** `/home` has a `work` section (`projects`: up to 6 **featured** cards) and
 `/service-categories/{slug}` a `projects` array (up to 6 cards of that category). Both are `[]` when
 there is nothing to show; hide the block then.

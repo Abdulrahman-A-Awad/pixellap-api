@@ -206,6 +206,12 @@ return [
         'loading' => ['Loading', 'جارٍ التحميل'],
         'showing' => ['Showing {shown} of {total}', 'عرض {shown} من {total}'],
         'empty' => ['No projects match this filter yet.', 'لا توجد مشاريع مطابقة لهذا التصنيف بعد.'],
+        // /work while no project is visible (noindex page, the nav item is hidden).
+        'coming_soon_title' => ['New work is on its way', 'أعمالنا الجديدة في الطريق'],
+        'coming_soon_text' => [
+            'We are preparing our portfolio. Meanwhile, explore our services or tell us about your project.',
+            'نعمل على تجهيز معرض أعمالنا. وحتى ذلك الحين، استكشف خدماتنا أو أخبرنا عن مشروعك.',
+        ],
         'reset' => ['Show all projects', 'عرض جميع المشاريع'],
         'projects_zero' => ['{count} projects', 'لا توجد مشاريع'],
         'projects_one' => ['{count} project', 'مشروع واحد'],

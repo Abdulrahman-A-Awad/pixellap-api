@@ -134,6 +134,8 @@ This repo is the Laravel API + Filament admin. A separate Next.js app (`../pixel
 - API: `GET /projects?category=&type=photo|video&page=` (12/page + `totals`), `GET /projects/{slug}` (gallery, videos,
   related, next, `og_image`), `/home` section `work` (≤ 6 featured), category detail `projects` (≤ 6). Tags `projects`,
   `project:{slug}` (+ home, sitemap, category). Client / category / service changes also send `projects`.
+- `/site` `nav.has_work` (any visible project in a visible category) hides the portfolio on the website; project
+  changes also send `site`; the sitemap leaves `/work` out while it is false.
 - `/work` hero copy = `Page` key `work`. Home section `work` sits after `services`. Readiness: "Add at least 3 projects"
   (samples never count and stay listed). Samples: `php artisan db:seed --class=SampleProjectSeeder` (opt-in, idempotent,
   copies photos already on the site; titles start with `Project::SAMPLE_MARKER`).

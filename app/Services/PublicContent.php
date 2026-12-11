@@ -212,6 +212,12 @@ final class PublicContent
         ];
     }
 
+    /** Is there at least one visible project (in a visible category)? Drives the "Our work" nav item. */
+    public function hasProjects(): bool
+    {
+        return $this->projectQuery()->without(['media', 'serviceCategory', 'client', 'videos.media'])->exists();
+    }
+
     public function project(string $slug): ?Project
     {
         return $this->projectQuery()->where('slug', $slug)->with('services')->first();
@@ -273,7 +279,9 @@ final class PublicContent
         $entries = ['' => $this->latest(HomeSection::query()->visible()->max('updated_at'))];
 
         $pages = Page::query()->with('blocks:id,page_id,updated_at,is_visible')->get()->keyBy(fn (Page $p) => $p->key->value);
-        foreach ([PageKey::About, PageKey::Services, PageKey::Work, PageKey::Contact] as $key) {
+        // /work only while it shows projects (empty = a noindex "coming soon" page).
+        $keys = $this->hasProjects() ? [PageKey::About, PageKey::Services, PageKey::Work, PageKey::Contact] : [PageKey::About, PageKey::Services, PageKey::Contact];
+        foreach ($keys as $key) {
             $page = $pages->get($key->value);
             $entries['/'.$key->value] = $page === null ? null : $this->latest(
                 $page->updated_at,

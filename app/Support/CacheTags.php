@@ -114,7 +114,8 @@ final class CacheTags
     private static function forProject(Project $project): array
     {
         return [
-            self::PROJECTS, self::HOME, self::SITEMAP,
+            // `site`: the "Our work" nav item appears / disappears with the first / last visible project.
+            self::PROJECTS, self::HOME, self::SITEMAP, self::SITE,
             ...array_map(fn (string $slug) => self::project($slug), array_values(array_unique(array_filter([$project->slug, $project->getOriginal('slug')])))),
             ...self::categoryTagsForIds([$project->service_category_id, $project->getOriginal('service_category_id')]),
         ];
