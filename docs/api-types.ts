@@ -133,6 +133,24 @@ export interface NavCategory {
   sort: number;
 }
 
+/** Home page showreel (Settings → Showreel). All URLs are null unless `enabled`. */
+export interface Showreel {
+  /** Switched on in the admin AND processed: render the section. */
+  enabled: boolean;
+  title: string | null;
+  subtitle: string | null;
+  /** Seconds. */
+  duration: number | null;
+  /** WebP still (the teaser's first frame). */
+  poster: string | null;
+  /** Muted 15 s loop, ≤ 1280 px, ≤ 4 MB (no audio track). List WebM first in <source>. */
+  teaser: { mp4: string | null; webm: string | null };
+  /** Full film with sound (H.264 + AAC, faststart): 720p for phones / slow connections, else 1080p. */
+  full: { '1080p': string | null; '720p': string | null };
+  /** Site settings showreel link when it is YouTube / Vimeo ("Watch on YouTube"); independent of `enabled`. */
+  youtube_url: string | null;
+}
+
 export interface Site {
   settings: SiteSettings;
   /** Flat map of interface strings, e.g. { "nav.services": "Services", "form.success": "…" }. */
@@ -142,6 +160,7 @@ export interface Site {
     /** false while no project is visible: hide "Our work" (nav, home section, category rows) and noindex /work. */
     has_work: boolean;
   };
+  showreel: Showreel;
   locales: Locale[];
 }
 

@@ -331,6 +331,8 @@ tar -tzf /var/backups/pixellap/storage-LATEST.tar.gz | head
 | Refresh the whole website | `php artisan pixellap:revalidate-all` (or Admin → Dashboard → Refresh website cache) |
 | Production check | `php artisan pixellap:check-production` |
 | Sample portfolio projects (once, so /work renders before real projects exist) | `php artisan db:seed --class=SampleProjectSeeder --force` (idempotent; titles start with "Sample — replace"; the dashboard checklist flags them until they are deleted) |
+| Showreel pipeline check (ffmpeg, temp files only) | `php artisan pixellap:showreel-check` |
+| Showreel uploads (500 MB) need the API Nginx config with `location = /livewire/upload-file` | `sudo install -m 644 /var/www/pixellap-api/deploy/nginx/api.ppixelmedia.com.conf /etc/nginx/sites-available/api.ppixelmedia.com.conf && sudo nginx -t && sudo systemctl reload nginx` |
 | Re-attach the hero loop videos | `php artisan pixellap:attach-hero-media deploy/hero-media` (replaces the hero's 6 files, refreshes the site) |
 | Nginx | `sudo nginx -t` · `tail -f /var/log/nginx/ppixelmedia.com.error.log` |
 | Website smoke check | `bash /var/www/pixellap-api/deploy/scripts/smoke-web.sh` (status + header size of every page, through Nginx) |

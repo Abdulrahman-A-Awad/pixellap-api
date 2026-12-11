@@ -19,6 +19,7 @@ use App\Models\ProjectVideo;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
+use App\Models\Showreel;
 use App\Models\Stat;
 use App\Models\UiString;
 use App\Models\User;
@@ -67,6 +68,7 @@ final class ActivityDescriber
             ProjectVideo::class => ['area' => 'portfolio', 'the' => 'the project video', 'a' => 'a project video'],
             Page::class => ['area' => 'pages', 'the' => 'the page', 'a' => 'a page'],
             PageBlock::class => ['area' => 'pages', 'the' => 'the page block', 'a' => 'a page block'],
+            Showreel::class => ['area' => 'settings', 'the' => 'the showreel', 'a' => 'the showreel'],
             Setting::class => ['area' => 'settings', 'the' => 'the site setting', 'a' => 'a site setting'],
             UiString::class => ['area' => 'ui', 'the' => 'the interface text', 'a' => 'an interface text'],
             ContactMessage::class => ['area' => 'messages', 'the' => 'the message', 'a' => 'a message'],

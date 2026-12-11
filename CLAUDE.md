@@ -140,6 +140,18 @@ This repo is the Laravel API + Filament admin. A separate Next.js app (`../pixel
   (samples never count and stay listed). Samples: `php artisan db:seed --class=SampleProjectSeeder` (opt-in, idempotent,
   copies photos already on the site; titles start with `Project::SAMPLE_MARKER`).
 
+## Showreel
+
+- Singleton `Showreel` (`Showreel::current()`), admin page Settings → Showreel (`ManageShowreel`, access = Site settings):
+  master upload (media `source`, MP4/MOV ≤ 500 MB), teaser start, EN | AR title/subtitle, `is_enabled`. Saving a new master /
+  start queues `ProcessShowreel` (1 try, 3600 s; queue `retry_after` 3900): `ShowreelEncoder` (ffmpeg/ffprobe from
+  `pixellap.ffmpeg` / `pixellap.ffprobe`, nice + 2 threads) writes teaser MP4/WebM (15 s, ≤ 1280 px, ≤ 4 MB, no audio),
+  full 1080p/720p (H.264 CRF 23/24 + AAC, faststart) and a WebP poster into their own collections — all or nothing.
+  Status empty|queued|processing|ready|failed (+ error) shown on the page (polls while busy). Tests fake the encoder;
+  `php artisan pixellap:showreel-check` runs the real pipeline on a generated clip (server). /site `showreel` (enabled only
+  when switched on AND `isPlayable()`); tags `site`, `home`. 500 MB uploads: nginx `location = /livewire/upload-file`
+  (520M + PHP_VALUE) and Livewire `temporary_file_upload` max 512000 KB; every field keeps its own limit.
+
 ## Public API & revalidation
 
 - Contract for the frontend: `docs/API.md` + `docs/api-types.ts`. **Update both whenever a V1 resource changes.**

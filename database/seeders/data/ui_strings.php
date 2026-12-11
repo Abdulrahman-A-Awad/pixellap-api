@@ -256,6 +256,23 @@ return [
         'counter' => ['{current} of {total}', '{current} من {total}'],
     ],
 
+    // Home page showreel player.
+    'showreel' => [
+        'label' => ['Showreel', 'العرض التعريفي'],
+        'watch_with_sound' => ['Watch with sound', 'شاهد بالصوت'],
+        'play' => ['Play', 'تشغيل'],
+        'pause' => ['Pause', 'إيقاف مؤقت'],
+        'mute' => ['Mute', 'كتم الصوت'],
+        'unmute' => ['Unmute', 'تشغيل الصوت'],
+        'fullscreen' => ['Full screen', 'ملء الشاشة'],
+        'exit_fullscreen' => ['Exit full screen', 'الخروج من ملء الشاشة'],
+        'seek' => ['Seek', 'التنقل في الفيديو'],
+        'watch_on_youtube' => ['Watch on YouTube', 'شاهد على YouTube'],
+        'pause_loop' => ['Pause the background video', 'إيقاف الفيديو الخلفي'],
+        'play_loop' => ['Play the background video', 'تشغيل الفيديو الخلفي'],
+        'replay' => ['Watch again', 'شاهد مجدداً'],
+    ],
+
     'misc' => [
         // Label of the switcher shows the OTHER language.
         'lang_switch_label' => ['العربية', 'English'],

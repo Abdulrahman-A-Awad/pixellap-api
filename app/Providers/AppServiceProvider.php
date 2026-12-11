@@ -15,6 +15,7 @@ use App\Models\ProjectVideo;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
+use App\Models\Showreel;
 use App\Models\Stat;
 use App\Models\UiString;
 use App\Models\User;
@@ -47,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
     public const CONTENT_MODELS = [
         Setting::class, UiString::class, HomeSection::class, Stat::class, ProcessStep::class,
         Client::class, Faq::class, ServiceCategory::class, Service::class, Page::class, PageBlock::class,
-        Project::class, ProjectVideo::class,
+        Project::class, ProjectVideo::class, Showreel::class,
     ];
 
     /**

@@ -16,6 +16,7 @@ use App\Models\ProjectVideo;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
+use App\Models\Showreel;
 use App\Models\Stat;
 use App\Models\UiString;
 use Illuminate\Database\Eloquent\Model;
@@ -79,6 +80,8 @@ final class CacheTags
     {
         $tags = match (true) {
             $model instanceof Setting, $model instanceof UiString => [self::SITE, self::HOME],
+            // /site carries the showreel; the home page renders it.
+            $model instanceof Showreel => [self::SITE, self::HOME],
             $model instanceof HomeSection => [self::HOME, self::SITEMAP],
             $model instanceof Stat, $model instanceof ProcessStep => [self::HOME],
             // Client names show on project cards.

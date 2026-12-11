@@ -840,3 +840,55 @@ a.fi-wi-stats-overview-stat:hover {
     color: rgb(var(--gray-500));
     font-size: 0.875rem;
 }
+
+/* Showreel processing status. */
+.px-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: rgb(var(--gray-100));
+    color: rgb(var(--gray-700));
+}
+.px-status--busy::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    animation: px-spin 0.8s linear infinite;
+}
+.px-status--ok {
+    background: rgb(var(--success-50));
+    color: rgb(var(--success-700));
+}
+.px-status--fail {
+    background: rgb(var(--danger-50));
+    color: rgb(var(--danger-700));
+}
+.px-error {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: rgb(var(--gray-50));
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    direction: ltr;
+    text-align: left;
+    max-height: 12rem;
+    overflow: auto;
+}
+.px-link {
+    color: rgb(var(--primary-600));
+    text-decoration: underline;
+    word-break: break-all;
+}
+@keyframes px-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

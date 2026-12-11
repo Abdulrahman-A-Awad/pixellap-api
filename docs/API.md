@@ -238,6 +238,27 @@ site.data.ui_strings['nav.services']; // "Services" | "خدماتنا"
 }
 ```
 
+#### `showreel` (in GET /site)
+
+The home page showreel. `enabled` is true only when the editor switched it on **and** the files made from the
+current upload are ready; otherwise every URL is null and the website renders nothing (the hero's "Watch the
+reel" button keeps opening the dialog with `settings.showreel_url`).
+
+```json
+"showreel": {
+  "enabled": true,
+  "title": "Our reel", "subtitle": null, "duration": 94.2,
+  "poster": "https://api.ppixelmedia.com/storage/90/showreel-poster.webp",
+  "teaser": { "mp4": "…/showreel-teaser.mp4", "webm": "…/showreel-teaser.webm" },
+  "full": { "1080p": "…/showreel-1080.mp4", "720p": "…/showreel-720.mp4" },
+  "youtube_url": "https://www.youtube.com/watch?v=…"
+}
+```
+
+- `teaser`: muted 15 s loop (no audio track), ≤ 1280 px, ≤ 4 MB — autoplay muted + playsInline.
+- `full`: H.264 + AAC, faststart. Use `720p` on phones / slow connections / Save-Data, else `1080p`. Sound needs a user gesture.
+- Files are made by a queued job (ffmpeg) after each upload. While a new upload is processing, `enabled` is false (the section hides until the new files are ready).
+
 ### GET /home
 
 The home page's visible sections, in order. The result is a **union discriminated by `key`**: render
@@ -1520,6 +1541,7 @@ and answer 2xx. The API sends **one** request per admin action (tags are dedupli
 | Admin change | Tags sent |
 |---|---|
 | Settings, interface strings | `site`, `home` |
+| Showreel (Settings → Showreel; also when processing finishes) | `site`, `home` |
 | Home section | `home`, `sitemap` |
 | Stat, process step | `home` |
 | Client | `home`, `projects` (cards show the client) |

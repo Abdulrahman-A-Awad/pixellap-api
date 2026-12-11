@@ -12,6 +12,10 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
+    // Showreel processing (App\Support\ShowreelEncoder). Installed on the server (apt ffmpeg).
+    'ffmpeg' => env('FFMPEG_BINARY', 'ffmpeg'),
+    'ffprobe' => env('FFPROBE_BINARY', 'ffprobe'),
+
     'frontend_revalidate_url' => env('FRONTEND_REVALIDATE_URL'),
 
     'revalidate_secret' => env('REVALIDATE_SECRET'),
